@@ -264,7 +264,6 @@ export default function RelatoriosTecnicos() {
                       </span>
                     </div>
                     <p className={styles.historyTitulo}>{item.titulo}</p>
-                    <small className={styles.historyParecer}>Parecer: <strong>{item.parecer}</strong></small>
                     <div className={styles.historyFooter}>
                       <small><Clock size={12} /> {item.data}</small>
                       <button className={styles.btnBaixarPdf} onClick={() => downloadReport(item)}>

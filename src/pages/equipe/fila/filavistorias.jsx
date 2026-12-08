@@ -198,7 +198,17 @@ export default function FilaVistorias() {
                     <div 
                       key={item.id} 
                       className={`${styles.cardVistoria} ${itemSelecionado?.id === item.id ? styles.cardSelected : ''}`}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Ver resumo de ${item.titulo || item.title}`}
+                      aria-pressed={itemSelecionado?.id === item.id}
                       onClick={() => setSelectedId(item.id)}
+                      onKeyDown={event => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          setSelectedId(item.id);
+                        }
+                      }}
                     >
                       <div className={styles.cardHeaderTop}>
                         <span className={`${styles.badgeStatus} ${styles['status_' + item.corStatus]}`}>
@@ -209,11 +219,11 @@ export default function FilaVistorias() {
 
                       <h4 className={styles.vistoriaTitle}>{item.titulo || item.title}</h4>
                       <small>{item.protocolo_ocorrencia}</small>
-                      <p className={styles.vistoriaDesc}>{item.descricao || item.address}</p>
+                      <p className={styles.vistoriaDesc}>{item.endereco || 'Endereço não informado'}</p>
 
                       <div className={styles.cardFooter}>
                         <small>Prioridade: <strong>{item.prioridade || 'Média'}</strong></small>
-                        <ChevronRight size={16} className={styles.arrowIcon} />
+                        <span className={styles.summaryLink}>Ver resumo <ChevronRight size={16} className={styles.arrowIcon} /></span>
                       </div>
                     </div>
                   ))
@@ -222,7 +232,7 @@ export default function FilaVistorias() {
             </section>
 
             {/* PAINEL DIREITO: DETALHAMENTO E AÇÕES DA VISTORIA */}
-            <section className={styles.detailCardSection}>
+            <section className={styles.detailCardSection} aria-label="Detalhes da vistoria">
               {itemSelecionado ? (
                 <div className={styles.detailContainer}>
                   <div className={styles.detailHeader}>
@@ -235,12 +245,24 @@ export default function FilaVistorias() {
                   </div>
 
                   <div className={styles.detailBody}>
+                    <section className={styles.resumoOcorrencia} aria-labelledby="resumo-ocorrencia">
+                      <h3 id="resumo-ocorrencia">Resumo da ocorrência</h3>
+                      <p>{itemSelecionado.descricao?.trim() || 'O solicitante não informou detalhes adicionais sobre esta ocorrência.'}</p>
+                    </section>
                     <div className={styles.infoRow}>
                       <strong>Localização / Endereço:</strong>
                       <p>{itemSelecionado.endereco || itemSelecionado.address || 'Endereço não informado'}</p>
                     </div>
 
                     <div className={styles.infoGroupGrid}>
+                      <div className={styles.infoBox}>
+                        <span>Protocolo</span>
+                        <strong>{itemSelecionado.protocolo_ocorrencia || 'Não informado'}</strong>
+                      </div>
+                      <div className={styles.infoBox}>
+                        <span>Categoria</span>
+                        <strong>{itemSelecionado.nome_categoria || 'Não informada'}</strong>
+                      </div>
                       <div className={styles.infoBox}>
                         <span>Nível de Prioridade</span>
                         <strong>{itemSelecionado.prioridade || 'Média'}</strong>
@@ -290,7 +312,7 @@ export default function FilaVistorias() {
               ) : (
                 <div className={styles.emptyDetail}>
                   <ClipboardList size={48} />
-                  <p>Selecione uma vistoria na lista ao lado para ver os detalhes e executar a ação.</p>
+                  <p>Selecione uma vistoria para ver o resumo da ocorrência, os anexos e as ações de atendimento.</p>
                 </div>
               )}
             </section>

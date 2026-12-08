@@ -9,9 +9,9 @@ import { ArrowLeft, ClipboardList, Flame, Trash2, Clock, CheckCircle2, AlertTria
 export default function FilaFiscalizacao() {
   const navigate = useNavigate();
 
-  const [ocorrencias, , consulta] = useCollection('/ocorrencias', occurrenceView);
+  const [chamados, , consulta] = useCollection('/ocorrencias', occurrenceView);
   const [busca, setBusca] = useState('');
-  const chamados = ocorrencias.filter(item => ['aberta', 'em_analise'].includes(item.status_ocorrencia));
+  const [filtroStatus, setFiltroStatus] = useState('todos');
   const [params, setParams] = useSearchParams();
   const [equipes] = useCollection('/equipes');
   const [equipeDestino, setEquipeDestino] = useState('');
@@ -20,9 +20,10 @@ export default function FilaFiscalizacao() {
   const [chamadoParaAssumir, setChamadoParaAssumir] = useState(null);
   const [notificationMsg, setNotificationMsg] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const podeEncaminhar = chamado => ['aberta', 'em_analise'].includes(chamado.status_ocorrencia);
 
   const handleConfirmAssumir = async () => {
-    if (!chamadoParaAssumir || enviando) return;
+    if (!chamadoParaAssumir || !podeEncaminhar(chamadoParaAssumir) || enviando) return;
     setEnviando(true);
     await perform(async () => {
       if (!equipeDestino) throw new Error('Selecione uma equipe para assumir o chamado.');
@@ -33,6 +34,7 @@ export default function FilaFiscalizacao() {
 
 
   const chamadosFiltrados = chamados.filter(item => {
+    if (filtroStatus !== 'todos' && item.status_ocorrencia !== filtroStatus) return false;
     if (params.get('ocorrencia') && String(item.id) !== params.get('ocorrencia')) return false;
     if (!normalizeAddress([item.protocolo_ocorrencia, item.titulo, item.endereco, item.descricao, item.nome_categoria].join(' ')).includes(normalizeAddress(busca))) return false;
     if (filterType === 'urgente') return item.urgente;
@@ -61,7 +63,7 @@ export default function FilaFiscalizacao() {
           <div className={styles.headerLeft}>
             <div>
               <h1 className={styles.headerTitle}>Fila de Fiscalização</h1>
-              <span className={styles.headerSubtitle}>Chamados pendentes para vistoria em campo ({chamados.length})</span>
+              <span className={styles.headerSubtitle}>Acompanhamento dos chamados de fiscalização ({chamados.length})</span>
             </div>
           </div>
 
@@ -97,8 +99,8 @@ export default function FilaFiscalizacao() {
                 <ClipboardList size={24} />
               </div>
               <div style={{ flex: 1 }}>
-                <h2>Demandas Prioritárias em Aberto</h2>
-                <p>Selecione uma ocorrência para atribuir à sua equipe técnica ou consultar detalhes.</p>
+                <h2>Ocorrências da Fiscalização</h2>
+                <p>Consulte todas as etapas do atendimento e encaminhe os chamados pendentes à equipe técnica.</p>
               </div>
 
               {/* FILTROS DE PRIORIDADE */}
@@ -128,7 +130,17 @@ export default function FilaFiscalizacao() {
             </div>
 
             <div className={styles.listaChamados}>
-              <label className={styles.buscaChamados}>Buscar chamados<input type="search" value={busca} onChange={event => setBusca(event.target.value)} placeholder="Protocolo, título ou endereço..." /></label>
+              <div className={styles.filtrosConsulta}>
+                <label className={styles.buscaChamados}>Buscar chamados<input type="search" value={busca} onChange={event => setBusca(event.target.value)} placeholder="Protocolo, título ou endereço..." /></label>
+                <label className={styles.buscaChamados}>Situação<select value={filtroStatus} onChange={event => setFiltroStatus(event.target.value)}>
+                  <option value="todos">Todas as situações</option>
+                  <option value="aberta">Pendente triagem</option>
+                  <option value="em_analise">Em análise</option>
+                  <option value="em_andamento">Em campo</option>
+                  <option value="resolvida">Fiscalizado</option>
+                  <option value="arquivada">Arquivado</option>
+                </select></label>
+              </div>
               {chamadosFiltrados.length > 0 ? (
                 chamadosFiltrados.map(item => (
                   <div key={item.id} className={styles.cardChamado}>
@@ -143,6 +155,7 @@ export default function FilaFiscalizacao() {
                         </strong>
                         <small>{item.protocolo_ocorrencia}</small>
                         <span className={styles.localChamado}>{item.local} • <small>{item.data}</small></span>
+                        <span className={styles.badgeSituacao}>{item.status}</span>
                       </div>
                     </div>
 
@@ -155,13 +168,13 @@ export default function FilaFiscalizacao() {
                         <Eye size={16} /> Ver Detalhes
                       </button>
 
-                      <button 
+                      {podeEncaminhar(item) && <button
                         type="button"
                         className={styles.btnSubmit}
                         onClick={() => setChamadoParaAssumir(item)}
                       >
                         <UserCheck size={16} /> Encaminhar à equipe
-                      </button>
+                      </button>}
                     </div>
                   </div>
                 ))
@@ -202,6 +215,10 @@ export default function FilaFiscalizacao() {
                 <span>{selectedChamado.local}</span>
               </div>
               <div className={styles.detailRow}>
+                <strong>Situação:</strong>
+                <span>{selectedChamado.status}</span>
+              </div>
+              <div className={styles.detailRow}>
                 <strong>Prioridade:</strong>
                 <span>{selectedChamado.urgente ? 'Alta (Urgente)' : 'Normal (Rotina)'}</span>
               </div>
@@ -219,7 +236,7 @@ export default function FilaFiscalizacao() {
               <button type="button" onClick={() => setSelectedChamado(null)} className={styles.btnCancel}>
                 Fechar
               </button>
-              <button 
+              {podeEncaminhar(selectedChamado) && <button
                 type="button" 
                 className={styles.btnSubmit}
                 onClick={() => {
@@ -227,7 +244,7 @@ export default function FilaFiscalizacao() {
                 }}
               >
                 <UserCheck size={16} /> Encaminhar à equipe
-              </button>
+              </button>}
             </div>
           </div>
         </div>

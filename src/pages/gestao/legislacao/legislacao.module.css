@@ -133,13 +133,12 @@
   color: #94a3b8;
 }
 
-/* ÁREA PRINCIPAL COMPENSADA COM MARGIN-LEFT */
+/* O menu compartilhado já ocupa espaço no layout. */
 .mainWrapper {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  margin-left: 260px;
   min-height: 100vh;
 }
 
@@ -273,10 +272,14 @@
 
 .docContent {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .docHeaderInfo {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 0.5rem;
@@ -313,8 +316,11 @@
 
 .docActions {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
 }
+
+.docIconSide, .docActions svg, .closeBtnModal { flex-shrink: 0; }
 
 .btnVisualizar {
   background-color: var(--brand-primary);
@@ -412,6 +418,8 @@
   border-radius: 12px;
   width: 90%;
   max-width: 600px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
   padding: 1.5rem;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
 }
@@ -445,6 +453,7 @@
 .textContainerDoc pre {
   font-family: inherit;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-size: 0.85rem;
   color: var(--text-primary);
   margin: 0;
@@ -482,4 +491,9 @@
 .mainContent { min-width:0; max-width:100%; }
 .modalContent { min-width:0; max-width:100%; }
 .mainContent { padding:16px; }
+.cardPrincipal { padding:20px; }
+.itemDocumento { padding:16px; gap:12px; }
+.docActions { flex-direction:column; gap:8px; }
+.docActions button { width:100%; justify-content:center; }
+.modalHeader > div { min-width:0; overflow-wrap:anywhere; }
 }

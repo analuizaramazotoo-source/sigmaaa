@@ -182,7 +182,7 @@ export default function Leis() {
                       <span className={`${styles.badgeEsfera} ${lei.esfera === 'Federal' ? styles.badgeFederal : styles.badgeMunicipal}`}>
                         {lei.esfera}
                       </span>
-                      <small>{lei.data}</small>
+                      {lei.data && <small>{lei.data}</small>}
                     </div>
 
                     <h4 className={styles.leiTitulo}>{lei.titulo}</h4>
@@ -207,7 +207,7 @@ export default function Leis() {
                       <span className={`${styles.badgeEsfera} ${leiSelecionada.esfera === 'Federal' ? styles.badgeFederal : styles.badgeMunicipal}`}>
                         {leiSelecionada.esfera}
                       </span>
-                      <small>Publicado em: {leiSelecionada.data}</small>
+                      {leiSelecionada.data && <small>Publicado em: {leiSelecionada.data}</small>}
                     </div>
                     <h2>{leiSelecionada.titulo}</h2>
                   </div>

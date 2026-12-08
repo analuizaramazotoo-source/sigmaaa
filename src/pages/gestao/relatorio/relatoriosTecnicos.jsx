@@ -117,7 +117,6 @@ export default function RelatoriosTecnicos() {
                       </div>
                       <div>
                         <h3 className={styles.tituloRelatorio}>{item.titulo}</h3>
-                        <p className={styles.descRelatorio}>{item.observacoes}</p>
                         <span className={styles.metaRelatorio}>REL-{item.id_relatorio} • {item.tipo || 'Relatório técnico'}</span>
                       </div>
                     </div>

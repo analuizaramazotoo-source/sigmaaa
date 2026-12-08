@@ -108,7 +108,7 @@ export default function Legislacao() {
                     <div className={styles.docContent}>
                       <div className={styles.docHeaderInfo}>
                         <span className={styles.badgeCategoria}>{doc.categoria}</span>
-                        <span className={styles.docData}>Publicado em {doc.data}</span>
+                        {doc.data && <span className={styles.docData}>Publicado em {doc.data}</span>}
                       </div>
                       <h3 className={styles.docTitulo}>{doc.titulo}</h3>
                       <p className={styles.docDescricao}>{doc.descricao}</p>
@@ -154,13 +154,13 @@ export default function Legislacao() {
       {/* MODAL DE LEITURA DO DOCUMENTO */}
       {docSelecionado && (
         <div className={styles.modalOverlay}>
-          <div className={styles.modalContent}>
+          <div className={styles.modalContent} role="dialog" aria-modal="true" aria-labelledby="titulo-legislacao">
             <div className={styles.modalHeader}>
               <div>
                 <span className={styles.badgeCategoria}>{docSelecionado.categoria}</span>
-                <h3 style={{ margin: '0.4rem 0 0 0', color: '#065f46' }}>{docSelecionado.titulo}</h3>
+                <h3 id="titulo-legislacao" style={{ margin: '0.4rem 0 0 0', color: '#065f46' }}>{docSelecionado.titulo}</h3>
               </div>
-              <button type="button" onClick={() => setDocSelecionado(null)} className={styles.closeBtnModal}>
+              <button type="button" aria-label="Fechar documento" onClick={() => setDocSelecionado(null)} className={styles.closeBtnModal}>
                 <X size={18} />
               </button>
             </div>

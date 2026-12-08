@@ -430,11 +430,6 @@
   margin: 0;
 }
 
-.historyParecer {
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-}
-
 .historyFooter {
   display: flex;
   justify-content: space-between;

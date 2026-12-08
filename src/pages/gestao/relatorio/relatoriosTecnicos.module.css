@@ -336,13 +336,6 @@
   margin: 0 0 0.35rem 0;
 }
 
-.descRelatorio {
-  font-size: 0.825rem;
-  color: var(--text-secondary);
-  margin: 0 0 0.5rem 0;
-  line-height: 1.35;
-}
-
 .metaRelatorio {
   font-size: 0.75rem;
   color: #64748b;
@@ -414,6 +407,7 @@
 .mainContent { min-width:0; max-width:100%; }
 .card { min-width:0; max-width:100%; }
 .mainContent { padding:16px; }
+.filterItem { flex-basis:100%; max-width:none; }
 }
 
 .downloadActions { display:flex; flex-wrap:wrap; gap:8px; }
