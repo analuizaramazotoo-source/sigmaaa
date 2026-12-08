@@ -22,7 +22,6 @@ import {
   User,
   Radio,
   CheckCircle2,
-  Calendar
 } from 'lucide-react';
 
 export default function PerfilEquipe() {
@@ -30,12 +29,12 @@ export default function PerfilEquipe() {
 
   const [consulta, setConsulta] = useState({ loading: true, error: '' });
   // DADOS DA EQUIPE E INTEGRANTES
-  const [dadosEquipe, setDadosEquipe] = useState({ codigoEquipe: '', nomeEquipe: 'Nenhuma equipe vinculada', status: '', turno: 'Não informado', membros: [] });
+  const [dadosEquipe, setDadosEquipe] = useState({ codigoEquipe: '', nomeEquipe: 'Nenhuma equipe vinculada', status: '', membros: [] });
   useEffect(() => {
     let active = true;
     api('/equipes/minha').then(equipe => {
       if (!active) return;
-      if (equipe) setDadosEquipe({ codigoEquipe: `EQP-${equipe.id_equipe}`, nomeEquipe: equipe.nome_equipe, status: equipe.status_equipe, turno: 'Não informado', membros: equipe.membros.map(m => ({ id: m.id_membro, nome: m.nome_usuario, cargo: m.funcao_na_equipe || '', matricula: m.matricula_usuario || '', email: m.email_usuario, telefone: m.telefone_usuario || '', lider: /líder|lider|encarregado/i.test(m.funcao_na_equipe || '') })) });
+      if (equipe) setDadosEquipe({ codigoEquipe: `EQP-${equipe.id_equipe}`, nomeEquipe: equipe.nome_equipe, status: equipe.status_equipe, membros: equipe.membros.map(m => ({ id: m.id_membro, nome: m.nome_usuario, cargo: m.funcao_na_equipe || '', matricula: m.matricula_usuario || '', email: m.email_usuario, telefone: m.telefone_usuario || '', lider: /líder|lider|encarregado/i.test(m.funcao_na_equipe || '') })) });
       setConsulta({ loading: false, error: '' });
     }).catch(error => { if (active) setConsulta({ loading: false, error: error.message }); });
     return () => { active = false; };
@@ -131,14 +130,6 @@ export default function PerfilEquipe() {
                   <div>
                     <span>Status Operacional</span>
                     <strong>{({ disponivel: 'Disponível', em_campo: 'Em campo', ocupada: 'Ocupada', inativa: 'Inativa' })[dadosEquipe.status] || 'Não informado'}</strong>
-                  </div>
-                </div>
-
-                <div className={styles.statBox}>
-                  <Calendar size={18} className={styles.statIcon} />
-                  <div>
-                    <span>Turno de Trabalho</span>
-                    <strong>{dadosEquipe.turno}</strong>
                   </div>
                 </div>
 
